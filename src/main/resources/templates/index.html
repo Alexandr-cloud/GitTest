@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Гаражный кооператив</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .garage-map { display: flex; flex-wrap: wrap; gap: 15px; max-width: 900px; margin-bottom: 20px; }
+        .garage {
+            width: 70px; height: 50px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 6px; cursor: pointer;
+            font-weight: bold; font-size: 14px;
+            transition: transform 0.2s;
+        }
+        .garage:hover { transform: scale(1.1); }
+        .garage-ok { background: #4CAF50; color: white; }
+        .garage-debt { background: #FF9800; color: white; }
+        .garage-bad { background: #F44336; color: white; }
+        .actions { margin: 20px 0; }
+        .btn { padding: 8px 16px; background: #2196F3; color: white; text-decoration: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<h1>🏢 Гаражный кооператив</h1>
+
+<div class="actions">
+    <a href="/garage/0" class="btn">➕ Добавить гараж</a>
+</div>
+
+<div class="garage-map">
+    <th:block th:each="garage : ${garages}">
+        <a th:href="@{/garage/{number}(number=${garage.number})}"
+           th:class="${garage.debt == 0 ? 'garage garage-ok' :
+                        (garage.debt < 5000 ? 'garage garage-debt' : 'garage garage-bad')}">
+            №<span th:text="${garage.number}"></span>
+        </a>
+    </th:block>
+</div>
+
+<table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+    <thead>
+    <tr style="background:#eee;">
+        <th style="padding:10px;">№</th>
+        <th>Владелец</th>
+        <th>Телефоны</th>
+        <th>Адрес</th>
+        <th>Долг</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="garage : ${garages}"
+        th:style="${garage.debt == 0 ? '' :
+                         (garage.debt < 5000 ? 'background:#fff8e1;' : 'background:#ffebee;')}">
+        <td style="padding:10px;" th:text="${garage.number}"></td>
+        <td th:text="${garage.ownerName}"></td>
+        <td th:text="${garage.phonesAsString}"></td>
+        <td th:text="${garage.address}"></td>
+        <td th:text="${#numbers.formatDecimal(garage.debt, 1, 2)} + ' руб.'"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
